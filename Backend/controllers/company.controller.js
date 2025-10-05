@@ -1,4 +1,6 @@
-import { Company } from "../models/company.model";
+import { Company } from "../models/company.model.js";
+
+//admin creating a job 
 
 export const registerCompany = async (req , res)=>{
     try{
@@ -10,7 +12,7 @@ export const registerCompany = async (req , res)=>{
 
             })
         }
-        let company = await Company.findOne({name:companyName});
+        let company = await Company.findOne({companyName:companyName});
         if(company){
             return res.status(400).json({
                 message:"You cant register same company",
@@ -18,7 +20,7 @@ export const registerCompany = async (req , res)=>{
             })
         };
         company = await Company.create({
-            name : companyName,
+            Companyname : companyName,
             userId : req.id
 
         });
@@ -44,14 +46,18 @@ export const getCompany = async (req , res)=>{
                 success: false
             })
         }
+        return res.status.json({
+            comapnies,
+            success:true
+        })
     } catch{
         console.log(error)
     }
 }
 
-export const getCompanyById = async (res , req)=>{
+export const getCompanyById = async (req , res)=>{
     try{
-        const companyId = req.params.id;
+        const companyId = req.params.id;  //When a recruiter creates a company, MongoDB generates an _id automatically so we are taking the companyID
         const company = await Company.findById(companyId);
         if(!company){
             return res.status(404).json({
@@ -71,11 +77,11 @@ export const getCompanyById = async (res , req)=>{
 
 export const updateCompany = async (req,res)=>{
     try{
-        const {name,description,website,location} = req.body;
+        const {companyName,description,website,location} = req.body;
         const file = req.file;
         // idhar cloudnary
 
-        const updateData = {name,description,website,location};
+        const updateData = {companyName,description,website,location};
         const company = await Company.findByIdAndUpdate(req.params.id,updateData , {new:true});
         if (!company){
             return res.status(404).json({
